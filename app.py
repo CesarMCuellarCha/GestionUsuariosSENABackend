@@ -18,7 +18,7 @@ cors = CORS(api, resources={
     r"/api/*": {"origins": "*"}
     })
     """
-    
+"""   
 CORS(
     api,
     resources={
@@ -32,7 +32,7 @@ CORS(
         }
     },
 )
-
+"""
 CORS(api)
 
 
