@@ -12,10 +12,29 @@ api = Flask(__name__)
 
 api.config['UPLOAD_FOLDER']='./static/fotos/'
 
+"""
 cors = CORS(api, resources={
     r"/static/*": {"origins": "*"},
     r"/api/*": {"origins": "*"}
     })
+    """
+    
+CORS(
+    api,
+    resources={
+        r"/api/*": {
+            "origins": [
+                "http://localhost:5173",
+                "http://localhost:3000",
+            ],
+            "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization"],
+        }
+    },
+)
+
+CORS(api)
+
 
 DB_USER = os.getenv("DB_USER")
 DB_NAME=os.getenv("DB_NAME")
@@ -37,5 +56,5 @@ from routers.usuarioRouter import *
 if __name__ =='__main__':
     with api.app_context():
         db.create_all() # Genera las tablas en el motor de base de datos si no existen
-    api.run(port=5000,debug=True)
+    api.run(port=5000,host="0.0.0.0",debug=True)
 

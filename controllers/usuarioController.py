@@ -7,6 +7,7 @@ from werkzeug.utils import secure_filename
 from database import db
 from models.personaModel import Persona
 from models.usuarioModel import Usuario
+from controllers.storageController import StorageController
 
 class UsuarioController:
 
@@ -63,15 +64,22 @@ class UsuarioController:
             return {"error": "El nombre de usuario (username) ya existe"}, 400
 
         
-        # Procesar foto opcional
+        # Procesar foto opcional            
         rutaFoto = None
-       
+        
+        if fileFoto and fileFoto.filename:
+            try:
+                rutaFoto = StorageController.subirFotoUsuario(fileFoto, identificacion)
+            except Exception as e:
+                return {"error": f"Error al subir la foto a Supabase Storage: {str(e)}"}, 500
+        """
         if fileFoto:
             filename = secure_filename(f"{identificacion}_{fileFoto.filename}")
             carpetaUpload = api.config['UPLOAD_FOLDER']
             rutaFoto = os.path.join(carpetaUpload, filename)
             fileFoto.save(rutaFoto)
             rutaFoto = f"http://{os.getenv('HOSTNAME')}:{os.getenv('APP_PORT')}/static/fotos/{filename}"
+        """
         
         try:
             nuevaPersona = Persona(
