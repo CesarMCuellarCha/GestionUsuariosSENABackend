@@ -8,6 +8,7 @@ from database import db
 from models.personaModel import Persona
 from models.usuarioModel import Usuario
 from controllers.storageController import StorageController
+import threading # se incluye para crear un hilo a la hora de enviar el correo
 
 class UsuarioController:
 
@@ -40,7 +41,8 @@ class UsuarioController:
         except Exception as e:
             print(f"Error al enviar correo con yagmail: {str(e)}")
             return False
-
+    
+        
     @staticmethod
     def registrarUsuario(data, fileFoto=None):
         identificacion = data.get('identificacion')
@@ -105,7 +107,11 @@ class UsuarioController:
             db.session.commit()
 
             # Enviar credenciales al correo electrónico
-            UsuarioController.enviarCredencialesAlCorreo(correo, username, passwordTemporal)
+            # se crea un hilo para que el correo se envié en un segundo plano y no tenga
+            # problemas de timeout
+            hilo = threading.Thread(target=UsuarioController.enviarCredencialesAlCorreo,
+                                    args=(correo, username, passwordTemporal))
+            hilo.start()
 
             return {
                 "mensaje": "Usuario registrado exitosamente y credenciales enviadas por correo.",
@@ -128,4 +134,8 @@ class UsuarioController:
 
         return usuario
 
-   
+    @staticmethod
+    def consultarUsuarios():
+        usuarios = Usuario.query.all()
+        return [u.toDict() for u in usuarios], 200
+     

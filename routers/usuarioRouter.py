@@ -37,3 +37,9 @@ def login():
         "tokenAcceso": tokenAcceso,
         "usuario": usuario.toDict()
     }), 200
+
+@api.route('/api/usuarios', methods=['GET'])
+@jwt_required()
+def consultar_usuarios():
+    resultado, statusCode = UsuarioController.consultarUsuarios()
+    return jsonify(resultado), statusCode
