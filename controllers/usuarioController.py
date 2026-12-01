@@ -27,7 +27,8 @@ class UsuarioController:
                 print("Advertencia: Credenciales de correo no configuradas en .env")
                 return False
 
-            email = yagmail.SMTP(user=userCorreo, password=passwordCorreo)
+            email = yagmail.SMTP(user=userCorreo, password=passwordCorreo,host="smtp.gmail.com",
+    port=465)
             asunto = "Credenciales de Acceso - Sistema"
             
             mensaje=f"Hola,<br><br>Se ha registrado exitosamente en el sistema.<br>\
